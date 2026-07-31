@@ -28,7 +28,9 @@ def render_svg(profile: FoldedProfile, title: str, width: int = 1200,
     root = _build_trie(profile)
     total = root["value"] or 1
     usable = width - 2 * PAD
-    rects: list[str] = []
+    # (cursor, cw, depth, fill, tip, label) — coordinates resolved after the
+    # walk once max_depth (and thus height) is known, no string-replace pass.
+    entries: list[tuple[float, float, int, str, str, str]] = []
     max_depth = [0]
 
     def emit(node: dict, path: tuple[str, ...], x: float, w: float, depth: int) -> None:
@@ -45,23 +47,24 @@ def render_svg(profile: FoldedProfile, title: str, width: int = 1200,
             pct = 100.0 * child["value"] / total
             label = escape(name)
             tip = f"{label} - {child['value']} samples, {pct:.1f}%"
-            rects.append(
-                f'<g><rect x="{cursor:.1f}" y="__Y{depth}__" width="{cw:.1f}" '
-                f'height="{ROW_H - 1}" fill="{fill}"><title>{tip}</title></rect>'
-                + (f'<text x="{cursor + 3:.1f}" y="__T{depth}__" font-size="11" '
-                   f'font-family="monospace">{label}</text>' if cw >= 40 else "")
-                + "</g>"
-            )
+            entries.append((cursor, cw, depth, fill, tip, label))
             if cw >= 2:
                 emit(child, path + (name,), cursor, cw, depth + 1)
             cursor += cw
 
     emit(root, (), PAD, usable, 0)
     height = (max_depth[0] + 1) * ROW_H + 30
+    rects: list[str] = []
+    for cursor, cw, depth, fill, tip, label in entries:
+        y = height - 20 - (depth + 1) * ROW_H          # root at bottom
+        rects.append(
+            f'<g><rect x="{cursor:.1f}" y="{y}" width="{cw:.1f}" '
+            f'height="{ROW_H - 1}" fill="{fill}"><title>{tip}</title></rect>'
+            + (f'<text x="{cursor + 3:.1f}" y="{y + 12}" font-size="11" '
+               f'font-family="monospace">{label}</text>' if cw >= 40 else "")
+            + "</g>"
+        )
     body = "".join(rects)
-    for d in range(max_depth[0] + 1):
-        y = height - 20 - (d + 1) * ROW_H          # root at bottom
-        body = body.replace(f"__Y{d}__", f"{y}").replace(f"__T{d}__", f"{y + 12}")
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}">'
