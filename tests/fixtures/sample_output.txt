@@ -1,0 +1,16 @@
+Analysis of sampling openfast (pid 999) every 1 millisecond
+Process:         openfast [999]
+
+Call graph:
+    100 Thread_0001
+      100 start
+        100 main
+          90 fast_solution_
+            60 bd_calcoutput_
+              40 dgbsv_
+            30 ad_calcoutput_
+          10 fast_initializeall_
+
+Total number in stack (recursive counted multiple, when >=5):
+
+Sort by top of stack, same collapsed (when >= 5):
