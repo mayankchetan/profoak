@@ -13,6 +13,20 @@ def test_normalize_ifx_module_mangling():
     assert normalize_symbol("beamdyn_mp_bd_calcoutput_") == ("bd_calcoutput", "beamdyn")
 
 
+def test_normalize_gcc_clone_suffix():
+    assert normalize_symbol("elastodyn_mod_calculateangularposvelpacc.constprop.0") == \
+        ("calculateangularposvelpacc", "elastodyn")
+
+
+def test_normalize_gcc_double_clone_suffix():
+    assert normalize_symbol("__aerodyn_MOD_ad_calcoutput.isra.1.cold.2") == \
+        ("ad_calcoutput", "aerodyn")
+
+
+def test_normalize_unmangled_with_clone_suffix():
+    assert normalize_symbol("ed_calcoutput_.constprop.0") == ("ed_calcoutput", None)
+
+
 def test_attribute_by_prefix():
     m = ModuleMap.load()
     assert m.attribute("AD_CalcOutput") == "AeroDyn"
@@ -35,6 +49,7 @@ def test_is_library():
     assert m.is_library("_gfortran_matmul_r8") == "Fortran runtime"
     assert m.is_library("memcpy") == "memory"
     assert m.is_library("bd_calcoutput_") is None
+    assert m.is_library("_platform_memset") == "memory"
 
 
 def test_user_extension_wins(tmp_path):

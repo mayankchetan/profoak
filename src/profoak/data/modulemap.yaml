@@ -56,3 +56,11 @@ library_rules:                   # leaf frames credited to the calling module
   - {prefix: libm_, library: libm}
   - {regex: '^(exp|log|pow|sin|cos|atan2?|sqrt|fmod)(f|l)?$', library: libm}
   - {regex: '^(memcpy|memset|memmove|malloc|free|calloc)', library: memory}
+  # macOS libsystem/allocator leaves (normalize_symbol strips leading
+  # underscores, so e.g. "_platform_memset" arrives here as "platform_memset")
+  - {prefix: platform_, library: memory}   # _platform_memset, _platform_bzero, ...
+  - {prefix: nanov2_, library: memory}
+  - {prefix: szone_, library: memory}
+  - {prefix: tiny_free, library: memory}
+  - {regex: '^bzero$', library: memory}
+  - {prefix: dyld, library: memory}

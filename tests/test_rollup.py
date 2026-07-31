@@ -25,3 +25,14 @@ def test_sorted_modules_descending():
     r = build_rollup(parse_folded(FOLDED), ModuleMap.load())
     names = [name for name, _ in r.sorted_modules()]
     assert names[0] == "BeamDyn"
+
+
+def test_rollup_credits_macos_allocator_leaf_to_calling_module():
+    # A macOS libsystem/allocator leaf below an ElastoDyn frame must be
+    # classified as a library (not fall to "Other"), so the caller-walk
+    # credits the samples to the real calling module (ElastoDyn).
+    folded = "fast_solution_;ed_calcoutput_;_platform_memset 25\n"
+    r = build_rollup(parse_folded(folded), ModuleMap.load())
+    assert r.modules["ElastoDyn"].self_samples == 25
+    assert r.modules["ElastoDyn"].libraries["memory"] == 25
+    assert "Other" not in r.modules

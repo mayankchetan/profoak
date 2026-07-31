@@ -7,10 +7,16 @@ import yaml
 
 _GFORTRAN = re.compile(r"^_*(?P<mod>\w+?)_mod_(?P<proc>\w+)$")
 _IFX = re.compile(r"^_*(?P<mod>\w+?)_mp_(?P<proc>\w+?)_*$")
+# GCC clone suffixes (e.g. ".constprop.0", ".isra.1.cold.2") append a `.` to
+# the symbol, which the mangling regexes above (anchored on `\w+$`) reject
+# outright - strip them before mangling detection runs.
+_CLONE_SUFFIX = re.compile(r"(?:\.(?:constprop|isra|part|cold)\.\d+)+$",
+                           re.IGNORECASE)
 
 
 def normalize_symbol(raw: str) -> tuple[str, str | None]:
     s = raw.strip().lower().strip("_") if raw else ""
+    s = _CLONE_SUFFIX.sub("", s).strip("_")
     for pat in (_GFORTRAN, _IFX):
         m = pat.match(s)
         if m:
