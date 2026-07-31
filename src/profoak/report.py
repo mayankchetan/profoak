@@ -42,8 +42,12 @@ def render_text(march: Rollup, init_rollup: Rollup, run_total: int,
     lines += _module_lines(march, top_n)
     init_total = init_rollup.total_samples
     lines.append("")
-    lines.append(f"Init phase: {init_total} samples "
-                 f"({100 * init_total / (run_total or 1):.1f}% of run)")
+    if init_total == 0:
+        lines.append("Init phase: no samples captured (attach-based "
+                     "collectors do not see initialization)")
+    else:
+        lines.append(f"Init phase: {init_total} samples "
+                     f"({100 * init_total / (run_total or 1):.1f}% of run)")
     for name, entry in init_rollup.sorted_modules()[:3]:
         lines.append(f"  {name:<14} {100 * entry.self_samples / (init_total or 1):5.1f}%")
     return "\n".join(lines) + "\n"

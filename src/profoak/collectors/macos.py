@@ -70,7 +70,8 @@ class MacosCollector:
                 skip_s: float) -> CollectResult:
         raw = outdir / "raw"
         raw.mkdir(parents=True, exist_ok=True)
-        notes = ["all threads folded together"]
+        notes = ["all threads folded together",
+                 "attach-based sampling; initialization is not captured"]
         xctrace = shutil.which("xctrace")
         t0 = time.monotonic()
         proc = subprocess.Popen([str(binary), str(case)], cwd=case.parent)

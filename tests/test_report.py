@@ -46,3 +46,29 @@ def test_low_sample_banner(tmp_path, capsys):
     outdir = make_outdir(tmp_path, sample_count=200)
     generate_report(outdir, ModuleMap.load())
     assert "LOW CONFIDENCE" in capsys.readouterr().out
+
+
+MARCH_ONLY_FOLDED = """\
+fast_solution_;__beamdyn_MOD_bd_calcoutput 300
+fast_solution_;ad_calcoutput_ 100
+"""
+
+
+def test_init_caveat_when_no_init_samples(tmp_path, capsys):
+    # attach-based collectors (macos) never capture the init phase; the
+    # report must say so rather than printing a misleading "0 samples
+    # (0.0% of run)" line, which reads as "init is free".
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "stacks.folded").write_text(MARCH_ONLY_FOLDED)
+    RunMeta(
+        binary="/x/openfast", binary_sha256="ab" * 32, platform="darwin",
+        collector="macos", case="/y/nrel5mw.fst", case_name="nrel5mw.fst",
+        wall_time_s=60.0, sample_count=400,
+        timestamp="2026-07-31T12:00:00", profoak_version="0.1.0",
+        notes=["attach-based sampling; initialization is not captured"],
+    ).save(tmp_path)
+    generate_report(tmp_path, ModuleMap.load())
+    text = capsys.readouterr().out
+    assert ("Init phase: no samples captured (attach-based collectors "
+           "do not see initialization)") in text
+    assert "Init phase: 0 samples" not in text

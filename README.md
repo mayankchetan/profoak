@@ -11,7 +11,9 @@ time go, per module?
 
 ## Install
 
-    uv tool install profoak    # or: uv sync inside this repo
+    uv tool install git+https://github.com/mayankchetan/profoak    # or: uv sync inside this repo
+
+PyPI publication is planned. Until then, install from the git repo.
 
 ## Quick start
 

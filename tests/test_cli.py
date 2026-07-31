@@ -83,6 +83,115 @@ def test_run_resolves_relative_binary_and_case(tmp_path, capsys, monkeypatch):
     assert captured["case"] == case.resolve()
 
 
+def test_run_resolves_relative_outdir(tmp_path, capsys, monkeypatch):
+    # collectors run `perf record -o <outdir>` with cwd=case.parent but
+    # profoak reads the result back from its own cwd; a relative -o (incl.
+    # the computed default) must be resolved to absolute before collect().
+    from profoak.folded import FoldedProfile
+
+    fake_bin = tmp_path / "openfast"
+    fake_bin.write_bytes(b"x")
+    fake_bin.chmod(0o755)
+    case_dir = tmp_path / "cases"
+    case_dir.mkdir()
+    case = case_dir / "c.fst"
+    case.write_text("")
+
+    captured = {}
+
+    class FakeCollector:
+        name = "fake"
+
+        def available(self):
+            return None
+
+        def collect(self, binary, case, outdir, skip_s):
+            captured["outdir"] = outdir
+            return type("R", (), {
+                "profile": FoldedProfile(),
+                "wall_time_s": 1.0,
+                "notes": [],
+            })()
+
+    monkeypatch.setattr("profoak.cli.check_binary",
+                        lambda p: type("R", (), {"ok": True, "problems": []})())
+    monkeypatch.setattr("profoak.cli.get_collector", lambda name: FakeCollector())
+    monkeypatch.chdir(tmp_path)
+    rc = main(["run", str(case), "--binary", str(fake_bin), "-o", "relout",
+              "--no-report"])
+    assert rc == 0
+    assert captured["outdir"].is_absolute()
+    assert captured["outdir"] == (tmp_path / "relout").resolve()
+
+
+def test_run_resolves_default_outdir(tmp_path, capsys, monkeypatch):
+    from profoak.folded import FoldedProfile
+
+    fake_bin = tmp_path / "openfast"
+    fake_bin.write_bytes(b"x")
+    fake_bin.chmod(0o755)
+    case_dir = tmp_path / "cases"
+    case_dir.mkdir()
+    case = case_dir / "c.fst"
+    case.write_text("")
+
+    captured = {}
+
+    class FakeCollector:
+        name = "fake"
+
+        def available(self):
+            return None
+
+        def collect(self, binary, case, outdir, skip_s):
+            captured["outdir"] = outdir
+            return type("R", (), {
+                "profile": FoldedProfile(),
+                "wall_time_s": 1.0,
+                "notes": [],
+            })()
+
+    monkeypatch.setattr("profoak.cli.check_binary",
+                        lambda p: type("R", (), {"ok": True, "problems": []})())
+    monkeypatch.setattr("profoak.cli.get_collector", lambda name: FakeCollector())
+    monkeypatch.chdir(tmp_path)
+    rc = main(["run", str(case), "--binary", str(fake_bin), "--no-report"])
+    assert rc == 0
+    assert captured["outdir"].is_absolute()
+    assert captured["outdir"] == (tmp_path / "profoak-c-fake").resolve()
+
+
+def test_run_corrupt_meta_json_is_diagnosis(tmp_path, capsys):
+    outdir = make_outdir(tmp_path)
+    (outdir / "meta.json").write_text("{not valid json")
+    assert main(["report", str(outdir)]) == 1
+    err = capsys.readouterr().err
+    assert "profoak:" in err and "Traceback" not in err
+    assert "corrupt meta.json" in err
+
+
+def test_run_meta_json_missing_field_is_diagnosis(tmp_path, capsys):
+    import json
+
+    outdir = make_outdir(tmp_path)
+    data = json.loads((outdir / "meta.json").read_text())
+    del data["binary_sha256"]
+    (outdir / "meta.json").write_text(json.dumps(data))
+    assert main(["report", str(outdir)]) == 1
+    err = capsys.readouterr().err
+    assert "profoak:" in err and "Traceback" not in err
+    assert "missing fields" in err
+
+
+def test_run_missing_modulemap_is_diagnosis(tmp_path, capsys):
+    outdir = make_outdir(tmp_path)
+    missing = tmp_path / "nonexistent.yaml"
+    assert main(["report", str(outdir), "--modulemap", str(missing)]) == 1
+    err = capsys.readouterr().err
+    assert "profoak:" in err and "Traceback" not in err
+    assert "modulemap file not found" in err
+
+
 def test_error_is_diagnosis_not_traceback(tmp_path, capsys):
     assert main(["report", str(tmp_path)]) == 1   # no meta.json
     err = capsys.readouterr().err

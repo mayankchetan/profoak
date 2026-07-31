@@ -42,6 +42,12 @@ def _cmd_run(args) -> int:
         raise CliError(reason)
     outdir = Path(args.outdir) if args.outdir else \
         Path(f"profoak-{case.stem}-{collector.name}")
+    # Collectors run `perf record -o <outdir>` (etc.) with cwd=case.parent
+    # but profoak reads the result back from its own cwd; a relative outdir
+    # would be written under case.parent and never found again.
+    outdir = outdir.resolve()
+    if args.modulemap and not args.modulemap.exists():
+        raise CliError(f"modulemap file not found: {args.modulemap}")
     if (outdir / "meta.json").exists():
         raise CliError(f"{outdir} already contains a profile; pick a new -o dir")
     outdir.mkdir(parents=True, exist_ok=True)
@@ -63,6 +69,8 @@ def _cmd_run(args) -> int:
 
 
 def _cmd_report(args) -> int:
+    if args.modulemap and not args.modulemap.exists():
+        raise CliError(f"modulemap file not found: {args.modulemap}")
     path = generate_report(Path(args.outdir), ModuleMap.load(args.modulemap),
                            top_n=args.top)
     print(f"html report: {path}")
@@ -70,6 +78,8 @@ def _cmd_report(args) -> int:
 
 
 def _cmd_diff(args) -> int:
+    if args.modulemap and not args.modulemap.exists():
+        raise CliError(f"modulemap file not found: {args.modulemap}")
     path = generate_diff(Path(args.a), Path(args.b),
                          ModuleMap.load(args.modulemap), force=args.force)
     print(f"diff report: {path}")

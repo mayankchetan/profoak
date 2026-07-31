@@ -36,13 +36,22 @@ class RunMeta:
         path = outdir / "meta.json"
         if not path.exists():
             raise MetaError(f"no meta.json in {outdir} - is this a profoak output directory?")
-        data = json.loads(path.read_text())
+        try:
+            data = json.loads(path.read_text())
+        except json.JSONDecodeError as e:
+            raise MetaError(f"corrupt meta.json in {outdir}: {e}") from e
         if data.get("schema") != SCHEMA:
             raise MetaError(
                 f"meta.json schema {data.get('schema')!r} != supported {SCHEMA}; "
                 "re-collect with this profoak version"
             )
-        return cls(**data)
+        try:
+            return cls(**data)
+        except TypeError as e:
+            raise MetaError(
+                f"meta.json in {outdir} is missing fields: {e}; "
+                "re-collect with this profoak version"
+            ) from e
 
 
 def sha256_of(path: Path) -> str:
