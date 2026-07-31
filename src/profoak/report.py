@@ -2,8 +2,8 @@
 from pathlib import Path
 
 from .flamegraph import render_svg
-from .folded import parse_folded, total_samples
-from .meta import RunMeta
+from .folded import total_samples
+from .meta import RunMeta, load_stacks
 from .modulemap import ModuleMap
 from .phases import split_phases
 from .rollup import Rollup, build_rollup
@@ -52,7 +52,7 @@ def render_text(march: Rollup, init_rollup: Rollup, run_total: int,
 def generate_report(outdir: Path, mmap: ModuleMap, top_n: int = 5) -> Path:
     outdir = Path(outdir)
     meta = RunMeta.load(outdir)
-    profile = parse_folded((outdir / "stacks.folded").read_text())
+    profile = load_stacks(outdir)
     phases = split_phases(profile)
     march = build_rollup(phases["march"], mmap)
     init_rollup = build_rollup(phases["init"], mmap)

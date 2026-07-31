@@ -40,3 +40,26 @@ def test_error_is_diagnosis_not_traceback(tmp_path, capsys):
     assert main(["report", str(tmp_path)]) == 1   # no meta.json
     err = capsys.readouterr().err
     assert "profoak:" in err and "Traceback" not in err
+
+
+def test_report_missing_stacks_folded_is_diagnosis(tmp_path, capsys):
+    from profoak.meta import RunMeta
+
+    RunMeta(
+        binary="/x/openfast", binary_sha256="ab" * 32, platform="linux",
+        collector="perf", case="/y/nrel5mw.fst", case_name="nrel5mw.fst",
+        wall_time_s=60.0, sample_count=1550,
+        timestamp="2026-07-31T12:00:00", profoak_version="0.1.0",
+    ).save(tmp_path)
+    # note: no stacks.folded written
+    assert main(["report", str(tmp_path)]) == 1
+    err = capsys.readouterr().err
+    assert "profoak:" in err and "Traceback" not in err
+
+
+def test_report_corrupt_stacks_folded_is_diagnosis(tmp_path, capsys):
+    outdir = make_outdir(tmp_path)
+    (outdir / "stacks.folded").write_text("not a valid folded line\n")
+    assert main(["report", str(outdir)]) == 1
+    err = capsys.readouterr().err
+    assert "profoak:" in err and "Traceback" not in err

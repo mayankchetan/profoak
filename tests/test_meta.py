@@ -1,5 +1,5 @@
 import pytest
-from profoak.meta import MetaError, RunMeta, sha256_of
+from profoak.meta import MetaError, RunMeta, load_stacks, sha256_of
 
 
 def make_meta(**kw):
@@ -37,3 +37,14 @@ def test_sha256_of(tmp_path):
     f = tmp_path / "b"
     f.write_bytes(b"hello")
     assert sha256_of(f).startswith("2cf24dba")
+
+
+def test_load_stacks_missing_raises(tmp_path):
+    with pytest.raises(MetaError, match="no stacks.folded"):
+        load_stacks(tmp_path)
+
+
+def test_load_stacks_corrupt_raises(tmp_path):
+    (tmp_path / "stacks.folded").write_text("not a valid folded line\n")
+    with pytest.raises(MetaError, match="corrupt stacks.folded"):
+        load_stacks(tmp_path)

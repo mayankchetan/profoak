@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .flamegraph import render_svg
-from .folded import FoldedProfile, parse_folded
-from .meta import RunMeta
+from .folded import FoldedProfile
+from .meta import RunMeta, load_stacks
 from .modulemap import ModuleMap
 from .phases import split_phases
 from .rollup import Rollup, build_rollup
@@ -59,8 +59,8 @@ def generate_diff(dir_a: Path, dir_b: Path, mmap: ModuleMap, force: bool = False
             f"refusing to diff different cases ({ma.case_name!r} vs {mb.case_name!r}); "
             "pass --force if this is intentional"
         )
-    march_a = split_phases(parse_folded((dir_a / "stacks.folded").read_text()))["march"]
-    march_b = split_phases(parse_folded((dir_b / "stacks.folded").read_text()))["march"]
+    march_a = split_phases(load_stacks(dir_a))["march"]
+    march_b = split_phases(load_stacks(dir_b))["march"]
     rows = diff_rollups(build_rollup(march_a, mmap), build_rollup(march_b, mmap),
                         ma.wall_time_s, mb.wall_time_s)
     lines = [f"profoak diff - A={dir_a} ({ma.wall_time_s:.1f}s)  "

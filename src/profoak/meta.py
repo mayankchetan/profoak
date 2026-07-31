@@ -4,6 +4,8 @@ import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .folded import FoldedProfile, parse_folded
+
 SCHEMA = 1
 
 
@@ -45,3 +47,15 @@ class RunMeta:
 
 def sha256_of(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_stacks(outdir: Path) -> FoldedProfile:
+    path = Path(outdir) / "stacks.folded"
+    if not path.exists():
+        raise MetaError(f"no stacks.folded in {outdir} - is this a profoak output directory?")
+    try:
+        return parse_folded(path.read_text())
+    except ValueError as e:
+        raise MetaError(
+            f"corrupt stacks.folded in {outdir}: {e}; re-collect with profoak run"
+        ) from e
