@@ -1,0 +1,58 @@
+# profoak module attribution rules. Symbols are normalized (lowercase,
+# mangling stripped) before matching. First matching rule wins.
+prefix_rules:
+  - {prefix: adi_, module: AeroDyn}
+  - {prefix: ad_, module: AeroDyn}
+  - {prefix: aa_, module: AeroDyn}       # aeroacoustics
+  - {prefix: rotcalc, module: AeroDyn}
+  - {prefix: bemt_, module: AeroDyn}
+  - {prefix: dbemt_, module: AeroDyn}
+  - {prefix: ua_, module: AeroDyn}       # unsteady aero
+  - {prefix: fvw_, module: AeroDyn}      # OLAF
+  - {prefix: bd_, module: BeamDyn}
+  - {prefix: ed_, module: ElastoDyn}
+  - {prefix: sed_, module: ElastoDyn}
+  - {prefix: hd_, module: HydroDyn}
+  - {prefix: morison_, module: HydroDyn}
+  - {prefix: wamit, module: HydroDyn}
+  - {prefix: conv_rdtn, module: HydroDyn}
+  - {prefix: sd_, module: SubDyn}
+  - {prefix: md_, module: MoorDyn}
+  - {prefix: ifw_, module: InflowWind}
+  - {prefix: inflowwind, module: InflowWind}
+  - {prefix: flowfield, module: InflowWind}
+  - {prefix: lidar_, module: InflowWind}
+  - {prefix: srvd_, module: ServoDyn}
+  - {prefix: bladeddll, module: ServoDyn}
+  - {prefix: seast_, module: SeaState}
+  - {prefix: waves, module: SeaState}
+  - {prefix: current_, module: SeaState}
+  - {prefix: fast_, module: Glue}
+  - {prefix: solve, module: Glue}
+  - {prefix: openfast, module: Glue}
+  - {prefix: nwtc_, module: NWTC-Library}
+  - {prefix: modmesh, module: NWTC-Library}
+  - {prefix: mesh, module: NWTC-Library}
+  - {prefix: yaml_, module: NWTC-Library}
+fortran_module_rules:            # match the mangled Fortran module name
+  - {prefix: aerodyn, module: AeroDyn}
+  - {prefix: beamdyn, module: BeamDyn}
+  - {prefix: elastodyn, module: ElastoDyn}
+  - {prefix: hydrodyn, module: HydroDyn}
+  - {prefix: subdyn, module: SubDyn}
+  - {prefix: moordyn, module: MoorDyn}
+  - {prefix: inflowwind, module: InflowWind}
+  - {prefix: servodyn, module: ServoDyn}
+  - {prefix: seastate, module: SeaState}
+  - {prefix: fast_, module: Glue}
+  - {prefix: nwtc_, module: NWTC-Library}
+library_rules:                   # leaf frames credited to the calling module
+  - {prefix: mkl_, library: LAPACK/BLAS}
+  - {prefix: cblas_, library: LAPACK/BLAS}
+  - {prefix: lapack, library: LAPACK/BLAS}
+  - {regex: '^[sd](ge|gb|po|sy|tr|or)[a-z0-9]{2,3}$', library: LAPACK/BLAS}
+  - {prefix: gfortran_, library: Fortran runtime}
+  - {prefix: for_, library: Fortran runtime}
+  - {prefix: libm_, library: libm}
+  - {regex: '^(exp|log|pow|sin|cos|atan2?|sqrt|fmod)(f|l)?$', library: libm}
+  - {regex: '^(memcpy|memset|memmove|malloc|free|calloc)', library: memory}
