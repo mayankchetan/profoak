@@ -1,0 +1,47 @@
+"""Run metadata sidecar (meta.json) for a profoak output directory."""
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+SCHEMA = 1
+
+
+class MetaError(Exception):
+    pass
+
+
+@dataclass
+class RunMeta:
+    binary: str
+    binary_sha256: str
+    platform: str
+    collector: str
+    case: str
+    case_name: str
+    wall_time_s: float
+    sample_count: int
+    timestamp: str
+    profoak_version: str
+    notes: list[str] = field(default_factory=list)
+    schema: int = SCHEMA
+
+    def save(self, outdir: Path) -> None:
+        (outdir / "meta.json").write_text(json.dumps(asdict(self), indent=2) + "\n")
+
+    @classmethod
+    def load(cls, outdir: Path) -> "RunMeta":
+        path = outdir / "meta.json"
+        if not path.exists():
+            raise MetaError(f"no meta.json in {outdir} - is this a profoak output directory?")
+        data = json.loads(path.read_text())
+        if data.get("schema") != SCHEMA:
+            raise MetaError(
+                f"meta.json schema {data.get('schema')!r} != supported {SCHEMA}; "
+                "re-collect with this profoak version"
+            )
+        return cls(**data)
+
+
+def sha256_of(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
