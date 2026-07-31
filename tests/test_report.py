@@ -14,6 +14,7 @@ fast_solution_;mystery_symbol 50
 
 
 def make_outdir(tmp_path, sample_count=1550) -> Path:
+    tmp_path.mkdir(parents=True, exist_ok=True)
     (tmp_path / "stacks.folded").write_text(FOLDED)
     RunMeta(
         binary="/x/openfast", binary_sha256="ab" * 32, platform="linux",
