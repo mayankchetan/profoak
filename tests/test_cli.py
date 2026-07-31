@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from profoak.cli import main
@@ -34,6 +36,51 @@ def test_run_refuses_existing_outdir(tmp_path, capsys, monkeypatch):
     rc = main(["run", str(case), "--binary", str(fake_bin), "-o", str(outdir)])
     assert rc == 1
     assert "already contains" in capsys.readouterr().err
+
+
+def test_run_resolves_relative_binary_and_case(tmp_path, capsys, monkeypatch):
+    # collectors run with cwd=case.parent; relative paths must be resolved
+    # to absolute paths before that cwd change, or OpenFAST can't find them.
+    from profoak.folded import FoldedProfile
+
+    fake_bin = tmp_path / "openfast"
+    fake_bin.write_bytes(b"x")
+    fake_bin.chmod(0o755)
+    case_dir = tmp_path / "cases"
+    case_dir.mkdir()
+    case = case_dir / "c.fst"
+    case.write_text("")
+
+    captured = {}
+
+    class FakeCollector:
+        name = "fake"
+
+        def available(self):
+            return None
+
+        def collect(self, binary, case, outdir, skip_s):
+            captured["binary"] = binary
+            captured["case"] = case
+            return type("R", (), {
+                "profile": FoldedProfile(),
+                "wall_time_s": 1.0,
+                "notes": [],
+            })()
+
+    monkeypatch.setattr("profoak.cli.check_binary",
+                        lambda p: type("R", (), {"ok": True, "problems": []})())
+    monkeypatch.setattr("profoak.cli.get_collector", lambda name: FakeCollector())
+    monkeypatch.chdir(tmp_path)
+    rel_bin = "openfast"
+    rel_case = str(Path("cases") / "c.fst")
+    rc = main(["run", rel_case, "--binary", rel_bin, "-o", str(tmp_path / "out"),
+              "--no-report"])
+    assert rc == 0
+    assert captured["binary"].is_absolute()
+    assert captured["case"].is_absolute()
+    assert captured["binary"] == fake_bin.resolve()
+    assert captured["case"] == case.resolve()
 
 
 def test_error_is_diagnosis_not_traceback(tmp_path, capsys):

@@ -29,7 +29,10 @@ def _cmd_check(args) -> int:
 
 
 def _cmd_run(args) -> int:
-    binary, case = Path(args.binary), Path(args.case)
+    # Collectors launch the OpenFAST process with cwd=case.parent; relative
+    # paths must be resolved before that cwd change or the binary/case can
+    # no longer be found from the new working directory.
+    binary, case = Path(args.binary).resolve(), Path(args.case).resolve()
     fit = check_binary(binary)
     if not fit.ok and not args.force:
         raise CliError(fit.problems[0] + " (--force to profile anyway)")

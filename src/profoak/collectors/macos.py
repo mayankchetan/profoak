@@ -13,7 +13,10 @@ from pathlib import Path
 from ..folded import FoldedProfile
 from .base import CollectorError, CollectResult
 
-_NODE = re.compile(r"^(\s+)(\d+)\s+(\S+)")
+# sample(1) prefixes nested call-graph lines with tree-branch glyphs
+# (`+`, `!`, `:`, `|`) mixed with spaces, not plain whitespace. The glyph
+# run's LENGTH is still the depth key the stack logic below relies on.
+_NODE = re.compile(r"^([ +!:|]+)(\d+)\s+(\S+)")
 
 
 def parse_sample_output(text: str) -> FoldedProfile:

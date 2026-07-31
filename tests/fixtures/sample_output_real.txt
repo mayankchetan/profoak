@@ -1,0 +1,25 @@
+Analysis of sampling openfast (pid 83928) every 1 millisecond
+Process:         openfast [83928]
+Path:            /Users/USER/*/openfast
+Load Address:    0x100e60000
+Identifier:      openfast
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  python3.12 [83926]
+
+Call graph:
+    100 Thread_14700137   DispatchQueue_1: com.apple.main-thread  (serial)
+      100 start  (in dyld) + 6992  [0x187157e00]
+      + 100 main  (in openfast) + 32  [0x101cc9780]
+      +   100 MAIN__  (in openfast) + 306720  [0x100eac4e4]
+      +   ! 90 __fast_subs_MOD_fast_solution_t  (in openfast) + 288  [0x100f2fb60]
+      +   ! : 60 __fast_solver_MOD_fast_solverstep  (in openfast) + 4924  [0x100ff35dc]
+      +   ! : | 60 __fast_funcs_MOD_fast_calcoutput  (in openfast) + 408  [0x100fa6dc4]
+      +   ! : |   40 __elastodyn_MOD_ed_calcoutput  (in openfast) + 420  [0x1015dfee4]
+      +   ! : |   + 40 __elastodyn_MOD_calculatelinearvelpacc  (in openfast) + 14440  [0x10159a968]
+      +   ! : |   20 __aerodyn_MOD_ad_calcoutput  (in openfast) + 512  [0x101abc123]
+
+Total number in stack (recursive counted multiple, when >=5):
+
+Sort by top of stack, same collapsed (when >= 5):
