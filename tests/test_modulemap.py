@@ -43,6 +43,10 @@ def test_attribute_fallback_other():
     assert ModuleMap.load().attribute("mystery_symbol") == "Other"
 
 
+def test_attribute_seastate_gridinterp():
+    assert ModuleMap.load().attribute("gridinterp4dvecr4") == "SeaState"
+
+
 def test_is_library():
     m = ModuleMap.load()
     assert m.is_library("dgbsv_") == "LAPACK/BLAS"
@@ -50,6 +54,7 @@ def test_is_library():
     assert m.is_library("memcpy") == "memory"
     assert m.is_library("bd_calcoutput_") is None
     assert m.is_library("_platform_memset") == "memory"
+    assert m.is_library("_workq_kernreturn") == "system"
 
 
 def test_user_extension_wins(tmp_path):

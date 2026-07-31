@@ -27,6 +27,8 @@ prefix_rules:
   - {prefix: seast_, module: SeaState}
   - {prefix: waves, module: SeaState}
   - {prefix: current_, module: SeaState}
+  - {prefix: gridinterp, module: SeaState}   # SeaState wave-grid interpolation, e.g. gridinterp4dvecr4
+  - {prefix: wavefield, module: SeaState}
   - {prefix: fast_, module: Glue}
   - {prefix: solve, module: Glue}
   - {prefix: openfast, module: Glue}
@@ -64,3 +66,9 @@ library_rules:                   # leaf frames credited to the calling module
   - {prefix: tiny_free, library: memory}
   - {regex: '^bzero$', library: memory}
   - {prefix: dyld, library: memory}
+  # macOS system/dispatch frames (kernel calls, kqueue, mach messaging, thread
+  # switch) so caller-crediting applies instead of dumping into "Other".
+  - {prefix: workq_kernreturn, library: system}
+  - {prefix: kevent, library: system}
+  - {prefix: mach_msg, library: system}
+  - {prefix: swtch, library: system}
