@@ -1,0 +1,8 @@
+Function Stack,CPU Time:Total,CPU Time:Self,Module
+Total,100.0%,0s,
+ main,100.0%,0s,openfast
+  fast_solution_,90.0%,1.5s,openfast
+   bd_calcoutput_,60.0%,2.0s,openfast
+    dgbsv_,40.0%,4.0s,libmkl_core.so
+   ad_calcoutput_,30.0%,3.0s,openfast
+  fast_initializeall_,10.0%,1.0s,openfast
