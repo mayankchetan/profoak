@@ -17,7 +17,7 @@ profoak needs a binary that is optimized and keeps symbols. Use these flags.
 
 ## Kestrel (ifx)
 
-    module load intel-oneapi
+    module load intel-oneapi-compilers/2024.1.0
     cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo \
       -DCMAKE_Fortran_FLAGS="-fno-omit-frame-pointer" \
       -DCMAKE_Fortran_COMPILER=ifx
