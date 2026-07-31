@@ -35,10 +35,11 @@ def test_generate_report(tmp_path, capsys):
     assert "mystery_symbol" in text                        # Other is itemized
     assert "LOW CONFIDENCE" not in text
     html = html_path.read_text()
-    # self-contained: two inline SVGs, no external resource fetches (the SVG
-    # xmlns namespace URI itself is not a network request, so it's excluded).
-    assert html.count("<svg") == 2
+    # self-contained: no external resource fetches, both phases present as
+    # interactive (div-based) flamegraphs backed by embedded JSON tries.
     assert 'src="http' not in html and 'href="http' not in html
+    assert '<script src=' not in html and '<link rel="stylesheet"' not in html
+    assert 'id="trie-march"' in html and 'id="trie-init"' in html
     assert "OpenMP threads folded together" in html
 
 

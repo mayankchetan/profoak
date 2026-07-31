@@ -1,8 +1,8 @@
 """Module rollup report: terminal text + self-contained HTML."""
 from pathlib import Path
 
-from .flamegraph import render_svg
 from .folded import total_samples
+from .html_report import render_html
 from .meta import RunMeta, load_stacks
 from .modulemap import ModuleMap
 from .phases import split_phases
@@ -60,23 +60,11 @@ def generate_report(outdir: Path, mmap: ModuleMap, top_n: int = 5) -> Path:
     phases = split_phases(profile)
     march = build_rollup(phases["march"], mmap)
     init_rollup = build_rollup(phases["init"], mmap)
-    text = render_text(march, init_rollup, total_samples(profile), meta, top_n)
+    run_total = total_samples(profile)
+    text = render_text(march, init_rollup, run_total, meta, top_n)
     print(text)
-    banner = ('<p style="color:#b00;font-weight:bold">LOW CONFIDENCE: '
-              f"{meta.sample_count} samples</p>"
-              if meta.sample_count < LOW_SAMPLE_THRESHOLD else "")
-    notes = "".join(f"<p><em>note: {n}</em></p>" for n in meta.notes)
-    html = (
-        "<!DOCTYPE html><html><head><meta charset='utf-8'>"
-        f"<title>profoak - {meta.case_name}</title></head><body>"
-        f"<h1>profoak report - {meta.case_name}</h1>{banner}{notes}"
-        f"<pre>{text}</pre>"
-        "<h2>Time-marching flamegraph</h2>"
-        + render_svg(phases["march"], "Time-marching")
-        + "<h2>Init flamegraph</h2>"
-        + render_svg(phases["init"], "Init")
-        + "</body></html>"
-    )
+    html = render_html(meta, march, init_rollup, run_total,
+                        phases["march"], phases["init"], LOW_SAMPLE_THRESHOLD, top_n)
     path = outdir / "report.html"
     path.write_text(html)
     return path
